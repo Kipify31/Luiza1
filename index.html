@@ -1,0 +1,384 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Amor — Johnathan & Luiza</title>
+
+  <!-- Fonte romântica -->
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg1: #ff7eb3;   /* rosa */
+      --bg2: #65c7f7;   /* azul */
+      --bg3: #0052d4;   /* azul profundo */
+      --text: #ffffff;
+      --accent: #ffd1e8;
+      --shadow: rgba(0,0,0,0.25);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2) 50%, var(--bg3));
+      color: var(--text);
+      font-family: 'Montserrat', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    /* Brilho suave no fundo */
+    .glow {
+      position: fixed;
+      inset: -20vmax;
+      background:
+        radial-gradient(40vmax 40vmax at 20% 30%, rgba(255,255,255,0.08), transparent 60%),
+        radial-gradient(30vmax 30vmax at 80% 20%, rgba(255,255,255,0.06), transparent 60%),
+        radial-gradient(35vmax 35vmax at 50% 80%, rgba(255,255,255,0.05), transparent 60%);
+      pointer-events: none;
+      filter: blur(2px);
+      z-index: 0;
+    }
+
+    header {
+      text-align: center;
+      padding: 48px 24px 16px;
+      position: relative;
+      z-index: 2;
+    }
+    header h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(40px, 6vw, 84px);
+      margin: 0;
+      text-shadow: 0 6px 20px var(--shadow);
+      letter-spacing: 0.5px;
+    }
+    header p {
+      margin: 10px auto 0;
+      max-width: 720px;
+      opacity: 0.9;
+    }
+
+    /* Container principal */
+    .container {
+      position: relative;
+      z-index: 2;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Cartões de texto */
+    .card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 10px 30px var(--shadow);
+    }
+    .card h2 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(28px, 4vw, 44px);
+      margin: 0 0 12px;
+    }
+    .poem {
+      white-space: pre-line;
+      line-height: 1.8;
+      font-size: clamp(16px, 2.2vw, 18px);
+    }
+
+    /* Corações flutuantes */
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none; /* habilitado no coração individual */
+      z-index: 1;
+    }
+    .heart {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      transform: rotate(-45deg);
+      background: #ff4d88;
+      box-shadow: 0 6px 16px rgba(255, 77, 136, 0.45);
+      cursor: pointer;
+      pointer-events: auto;
+      animation: floatUp var(--dur) linear infinite, pulse 2.6s ease-in-out infinite;
+    }
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      background: #ff4d88;
+      border-radius: 50%;
+    }
+    .heart::before { top: -21px; left: 0; }
+    .heart::after  { left: 21px; top: 0; }
+
+    .heart:hover {
+      filter: brightness(1.15) saturate(1.1);
+      transform: rotate(-45deg) scale(1.06);
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(-45deg); opacity: 0.0; }
+      10%  { opacity: 0.9; }
+      90%  { opacity: 0.9; }
+      100% { transform: translateY(-120vh) rotate(-45deg); opacity: 0.0; }
+    }
+    @keyframes pulse {
+      0%, 100% { filter: drop-shadow(0 6px 16px rgba(255, 77, 136, 0.45)); }
+      50%      { filter: drop-shadow(0 10px 24px rgba(255, 77, 136, 0.65)); }
+    }
+
+    /* Galeria revelada por corações */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .photo {
+      display: none;
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px var(--shadow);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo .caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 12px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.55));
+      font-size: 14px;
+    }
+
+    /* Player discreto */
+    .audio-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 16px;
+      z-index: 3;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 6px 12px;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-size: 14px;
+      box-shadow: 0 8px 20px var(--shadow);
+    }
+    .audio-bar button {
+      all: unset;
+      cursor: pointer;
+      background: #ff4d88;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(255, 77, 136, 0.45);
+    }
+    .audio-bar button:hover { filter: brightness(1.1); }
+
+    footer {
+      text-align: center;
+      padding: 28px 16px 48px;
+      opacity: 0.9;
+      z-index: 2;
+      position: relative;
+    }
+    footer small {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 10px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 16px var(--shadow);
+    }
+
+    /* Responsivo */
+    @media (min-width: 900px) {
+      .container {
+        grid-template-columns: 1.2fr 0.8fr;
+        align-items: start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fundo com brilho -->
+  <div class="glow" aria-hidden="true"></div>
+
+  <!-- Música (substitua musica.mp3 por seu arquivo de áudio) -->
+  <!-- Observação: alguns navegadores exigem interação do usuário para iniciar áudio com som. -->
+  <audio id="bgAudio" autoplay loop>
+    <source src="musica.mp3" type="audio/mpeg">
+    Seu navegador não suporta o elemento de áudio.
+  </audio>
+
+  <!-- Barra de controle do áudio -->
+  <div class="audio-bar">
+    <span>🎵 Tocando infinitamente</span>
+    <button id="playPause">Pausar</button>
+    <a href="https://www.youtube.com/watch?v=6eEOegzrwJg" target="_blank" rel="noopener noreferrer" style="color:#ffd1e8;text-decoration:none;">
+      Abrir no YouTube
+    </a>
+  </div>
+
+  <header>
+    <h1>Para Luiza — Amor que ilumina</h1>
+    <p>Um espaço feito de estrelas, corações e palavras que brilham quando a noite cai.</p>
+  </header>
+
+  <main class="container">
+    <!-- Texto Poético 1 -->
+    <section class="card">
+      <h2>Quando a noite cai</h2>
+      <div class="poem">
+A noite, Quando a noite cai, o sentimento do escuro chega, o brilho das estrelas refletem nos meus olhos, é ai que percebo que ainda sim penso e te quero todos os dias da minha vida, A lua, Oh como ela é bela Amor! Tão bela que me relembra todos os dias o seu olhar, brilhante, forte e apaixonado, Preenche o vazio da escuridão, seu amor preenche todos os dias o vazio do medo e insegurança, seus olhos me confirmam que você ainda me ama e me olha do mesmo jeito apaixonado que você é todos os dias por mim, Oh Luiza, Seja o brilho intenso da minha vida todos os dias quando acordo, Eu tenho Muito tempo Para olhar você todos os dias antes de dormir, Sempre em frente, não temos tempo a perder amor, nosso suor é nossa recompensa e é mais belo que esse
+sangue amargo amor. eu te amo estrelinha. (Feito Por Johnathan Garcia.)
+      </div>
+
+      <!-- Galeria revelada pelos corações -->
+      <div class="gallery" id="gallery">
+        <!-- Substitua os src abaixo pelas suas fotos reais (ex.: foto1.jpg, foto2.jpg, etc.) -->
+        <div class="photo" id="foto0">
+          <img src="foto1.jpg" alt="Foto 1 — Johnathan" />
+          <div class="caption">Seu sorriso ilumina minha noite.</div>
+        </div>
+        <div class="photo" id="foto1">
+          <img src="foto2.jpg" alt="Foto 2 — Johnathan" />
+          <div class="caption">Cada olhar, um universo.</div>
+        </div>
+        <div class="photo" id="foto2">
+          <img src="foto3.jpg" alt="Foto 3 — Johnathan" />
+          <div class="caption">Amor que pulsa forte.</div>
+        </div>
+        <div class="photo" id="foto3">
+          <img src="foto4.jpg" alt="Foto 4 — Johnathan" />
+          <div class="caption">Memórias que aquecem.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Texto Poético 2 -->
+    <section class="card">
+      <h2>Somos tão jovens</h2>
+      <div class="poem">
+Veja o sol dessa manhã tão cinza
+A tempestade que chega é da cor dos teus olhos
+Castanhos
+Então me abraça forte
+Me diz mais uma vez que já estamos
+Distantes de tudo
+Temos nosso própri... prometido, ninguém prometeu
+Nem foi tempo perdido
+Somos tão jovens
+Tão jovens
+Tão jovens
+      </div>
+    </section>
+  </main>
+
+  <!-- Camada de corações flutuantes -->
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="false"></div>
+
+  <footer>
+    <small>Feito com amor por Johnathan Garcia 💫</small>
+  </footer>
+
+  <script>
+    // Controle de áudio
+    const audio = document.getElementById('bgAudio');
+    const playPauseBtn = document.getElementById('playPause');
+
+    function updateButton() {
+      playPauseBtn.textContent = audio.paused ? 'Tocar' : 'Pausar';
+    }
+    playPauseBtn.addEventListener('click', () => {
+      if (audio.paused) audio.play();
+      else audio.pause();
+      updateButton();
+    });
+    document.addEventListener('visibilitychange', () => {
+      // Mantém o loop, mas pausa quando a aba não está visível (opcional)
+      if (document.hidden && !audio.paused) audio.pause();
+      else if (!document.hidden && audio.paused) audio.play().catch(()=>{});
+      updateButton();
+    });
+    // Tenta iniciar o áudio após primeira interação (para contornar políticas de autoplay)
+    window.addEventListener('click', () => audio.play().catch(()=>{}), { once: true });
+
+    // Corações flutuantes que revelam fotos ao clicar
+    const heartsLayer = document.getElementById('heartsLayer');
+    const totalHearts = 24; // quantidade de corações
+    const photosCount = 4;  // quantidade de fotos na galeria
+    let nextPhotoIndex = 0;
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+
+      // Posição e duração aleatórias
+      const left = Math.random() * 100; // vw
+      const delay = Math.random() * 6;  // s
+      const duration = 10 + Math.random() * 12; // s
+
+      heart.style.left = left + 'vw';
+      heart.style.bottom = '-10vh';
+      heart.style.animationDelay = delay + 's';
+      heart.style.setProperty('--dur', duration + 's');
+
+      // Ao clicar, revela uma foto
+      heart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = 'foto' + nextPhotoIndex;
+        const el = document.getElementById(id);
+        if (el) {
+          el.style.display = 'block';
+          nextPhotoIndex = (nextPhotoIndex + 1) % photosCount;
+        }
+      });
+
+      heartsLayer.appendChild(heart);
+
+      // Remove e recria para manter fluxo contínuo
+      setTimeout(() => {
+        heart.remove();
+        createHeart();
+      }, (delay + duration) * 1000);
+    }
+
+    // Inicializa vários corações
+    for (let i = 0; i < totalHearts; i++) {
+      setTimeout(createHeart, i * 250);
+    }
+
+    // Dica: substitua os src das imagens (foto1.jpg, foto2.jpg, ...) pelas suas fotos reais.
+    // Você também pode aumentar o photosCount e adicionar mais <div class="photo"> no HTML.
+  </script>
+</body>
+</html>
+```
